@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notte in ematossilina-eosina</title>
+<meta name="claude:search" content="Un paesaggio d'inverno disegnato come un preparato istologico in ematossilina-eosina. Si esplora con gli obiettivi del microscopio e si toccano sette reperti nascosti per leggerne il referto, fino alla diagnosi finale. Cartolina di Natale interattiva per chi ama l'istologia.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#170f33;color:#f8e9f1;font-family:Georgia,"Times New Roman",serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+header{position:fixed;left:18px;top:14px;pointer-events:none;text-shadow:0 1px 8px #10082a}
+h1{margin:0;font-size:clamp(19px,3vw,32px);font-weight:400;font-style:italic}
+header p{margin:4px 0 0;font-size:13px;opacity:.8}
+footer{position:fixed;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;justify-content:space-between;pointer-events:none}
+#card{pointer-events:auto;max-width:520px;background:#fdf1f5ee;color:#3b1b52;border-radius:4px;padding:10px 14px;font-size:14px;line-height:1.45;box-shadow:0 6px 24px #0006}
+#card b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#a8327a;font-weight:700;margin-bottom:3px}
+nav{pointer-events:auto;display:flex;gap:6px}
+button{font:14px Georgia,serif;background:#23164acc;color:#f8e9f1;border:1px solid #d98ab8;border-radius:99px;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{background:#e58bb5;color:#2a1248}
+</style><style>@media (max-width:500px){#card{font-size:13px;padding:8px 11px}button{padding:7px 13px}}</style></head><body>
+<canvas id="c" aria-label="Paesaggio notturno invernale fatto di tessuti istologici"></canvas>
+<header><h1>Notte in ematossilina-eosina</h1><p>Prima a piccolo ingrandimento. Poi tocca quello che ti incuriosisce.</p></header>
+<footer><div id="card" aria-live="polite"><b>Materiale pervenuto</b>Un paesaggio, non fissato, senza notizie cliniche. Sette reperti da riconoscere.</div>
+<nav><button data-m="1" aria-pressed="true">2×</button><button data-m="3" aria-pressed="false">10×</button><button data-m="8" aria-pressed="false">40×</button></nav></footer>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d'),bg=document.createElement('canvas'),b=bg.getContext('2d');
+const TAU=Math.PI*2;
+// telefono in verticale: composizione dedicata
+const P=innerWidth/innerHeight<.8,HX=800,HY=P?580:520,TX=P?680:470,GX=P?915:985;
+function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
+let W,H,D,base,m=1,cam={x:HX,y:HY},tgt={x:HX,y:HY,m:1},dirty=true,x;
+function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=bg.width=W*D;cv.height=bg.height=H*D;base=Math.max(W/1600,H/1000);if(P)base=H/1170;dirty=true}
+function ell(px,py,a,c,rot,fill,stroke,lw){x.beginPath();x.ellipse(px,py,a,c,rot||0,0,TAU);if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=lw||1;x.stroke()}}
+let V;const vis=(px,py,r)=>px+r>V[0]&&px-r<V[2]&&py+r>V[1]&&py-r<V[3];
+function nucleus(px,py,a,c,rot,r){ell(px,py,a,c,rot,'#4b2373');if(m>2.2&&a*base*m>3){for(let i=0;i<5;i++)ell(px+(r()-.5)*a,py+(r()-.5)*c,a*.13,a*.13,0,'#210c45');ell(px,py,a*.2,a*.2,0,'#8a2a7a')}}
+
+function sky(){const r=rng(11);const gr=x.createLinearGradient(0,0,0,800);gr.addColorStop(0,'#170f33');gr.addColorStop(.6,'#35215f');gr.addColorStop(1,'#8a4f8c');x.fillStyle=gr;x.fillRect(-900,-700,3400,2400);
+ for(let i=0;i<2600;i++){const px=r()*2600-500,py=r()*1300-500,s=r()*r()*2.4+.4,a=r()*3;if(vis(px,py,4))ell(px,py,s*1.4,s,a,`rgba(${190+r()*60|0},${170+r()*50|0},255,${.18+r()*.5})`)}}
+const mit=[[330,210,0],[640,120,1],[900,260,2],[1440,110,0],[140,380,1],[760,370,0]];
+function mitoses(){const r=rng(5);for(const[px,py,t]of mit){if(!vis(px,py,30))continue;const h=x.createRadialGradient(px,py,0,px,py,26);h.addColorStop(0,'#f6d9ff55');h.addColorStop(1,'#f6d9ff00');ell(px,py,26,26,0,h);ell(px,py,13,12,0,'#c9a3e8aa');
+  const plate=(dx)=>{for(let i=0;i<14;i++)ell(px+dx+(r()-.5)*2.5,py-7+i,2.2,1.3,r()*3,'#1b0840')};
+  if(m>1.8){x.strokeStyle='#fff6';x.lineWidth=.3;for(let i=-3;i<=3;i++){x.beginPath();x.moveTo(px-11,py);x.quadraticCurveTo(px,py+i*5,px+11,py);x.stroke()}}
+  if(t==0)plate(0);else if(t==1){plate(-6);plate(6)}else for(let i=0;i<22;i++){const a=i/22*TAU;ell(px+Math.cos(a)*7,py+Math.sin(a)*7,3,1.2,a,'#1b0840')}}}
+const MX=P?850:1180,MY=P?330:215;
+function moon(){const r=rng(21);const h=x.createRadialGradient(MX,MY,70,MX,MY,200);h.addColorStop(0,'#ffd9ea66');h.addColorStop(1,'#ffd9ea00');ell(MX,MY,200,200,0,h);
+ for(let k=0;k<3;k++){const R=92+k*13,n=44+k*5;for(let i=0;i<n;i++){const a=i/n*TAU+r()*.1,q=R+r()*6,px=MX+Math.cos(a)*q,py=MY+Math.sin(a)*q;ell(px,py,11-k,5.5,a,k?'#d98ab8aa':'#e9a3c6');nucleus(px+Math.cos(a)*2,py+Math.sin(a)*2,4.5,2.6,a,r)}}
+ ell(MX,MY,84,84,0,'#f08fb4');ell(MX,MY,71,71,0,'#fbe8d8');for(let i=0;i<700;i++){const a=r()*TAU,q=Math.sqrt(r())*68;ell(MX+Math.cos(a)*q,MY+Math.sin(a)*q,r()*1.6+.3,r()*1.2+.3,a,'rgba(215,120,140,.28)')}
+ ell(MX-20,MY-16,22,22,0,'#d9b8e0','#7a3f8f',1.5);ell(MX-25,MY-20,6,6,0,'#5a1f6e')}
+
+const hill=(px,y0,a,f,p)=>y0+Math.sin(px*f+p)*a+Math.sin(px*f*2.7)*a*.3;
+function hillPath(y0,a,f,p){x.beginPath();x.moveTo(-900,1700);for(let px=-900;px<=2500;px+=20)x.lineTo(px,hill(px,y0,a,f,p));x.lineTo(2500,1700);x.closePath()}
+function collagen(y0,a,f,p,fill,line,seed,depth){const r=rng(seed);x.save();hillPath(y0,a,f,p);x.fillStyle=fill;x.fill();x.clip();
+ for(let i=0;i<750;i++){const px=r()*2400-400,py=hill(px,y0,a,f,p)+r()*depth,L=40+r()*90,ph=r()*6,w=2+r()*5;if(!vis(px,py,L))continue;x.strokeStyle=line[i%line.length];x.lineWidth=w;x.lineCap='round';x.beginPath();for(let k=0;k<=12;k++){const qx=px+L*(k/12-.5),qy=hill(qx,y0,a,f,p)-hill(px,y0,a,f,p)+py+Math.sin(k*.8+ph)*4;k?x.lineTo(qx,qy):x.moveTo(qx,qy)}x.stroke()}
+ for(let i=0;i<420;i++){const px=r()*2400-400,py=hill(px,y0,a,f,p)+r()*depth;if(vis(px,py,10))nucleus(px,py,7,1.8,Math.cos(px*f+p)*a*f,r)}x.restore()}
+
+function branch(pts,w,r){const line=(lw,c)=>{x.strokeStyle=c;x.lineWidth=lw;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(...pts[0]);x.quadraticCurveTo(...pts[1],...pts[2]);x.stroke()};
+ line(w+17,'#7d2f78');line(w+15,'#c2619f');line(w,'#f29bbd');
+ const[P,Q,R]=pts;for(let t=0;t<=1;t+=.07){const u=1-t,px=u*u*P[0]+2*u*t*Q[0]+t*t*R[0],py=u*u*P[1]+2*u*t*Q[1]+t*t*R[1],a=Math.atan2(u*(Q[1]-P[1])+t*(R[1]-Q[1]),u*(Q[0]-P[0])+t*(R[0]-Q[0]));
+  for(const s of[-1,1]){const d=(w/2+4.2)*s;nucleus(px-Math.sin(a)*d,py+Math.cos(a)*d,4.6,2.5,a+Math.PI/2,r)}}
+ line(Math.max(w-9,2),'#f8b9cd');for(let t=.2;t<.95;t+=.3){const u=1-t,px=u*u*P[0]+2*u*t*Q[0]+t*t*R[0],py=u*u*P[1]+2*u*t*Q[1]+t*t*R[1];ell(px,py,3.6,3.6,0,'#d92f4f');ell(px,py,1.5,1.5,0,'#f0778a')}}
+function tree(tx,ty,s,seed){if(!vis(tx,ty-150*s,240*s))return;const r=rng(seed);x.save();x.translate(tx,ty);x.scale(s,s);const sv=V,sm=m;V=[(V[0]-tx)/s,(V[1]-ty)/s,(V[2]-tx)/s,(V[3]-ty)/s];
+ branch([[0,20],[2,-130],[0,-285]],16,r);
+ for(let i=0;i<5;i++){const y=-30-i*52,L=118-i*19;for(const d of[-1,1])branch([[0,y-18],[d*L*.55,y-22],[d*L,y+20+r()*8]],13,r)}
+ V=sv;x.restore()}
+function astro(px,py){const r=rng(3);const h=x.createRadialGradient(px,py,0,px,py,45);h.addColorStop(0,'#ffe9a8cc');h.addColorStop(1,'#ffe9a800');ell(px,py,45,45,0,h);x.strokeStyle='#ffd978';x.lineCap='round';
+ for(let i=0;i<11;i++){const a=i/11*TAU+r()*.3,L=18+r()*16;x.lineWidth=2;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+Math.cos(a+.4)*L*.6,py+Math.sin(a+.4)*L*.6,px+Math.cos(a)*L,py+Math.sin(a)*L);x.stroke()}
+ ell(px,py,8,8,0,'#ffe29a');ell(px+1,py,4,4.5,0,'#7a3f8f')}
+
+function adipose(){const r=rng(41);x.save();hillPath(860,28,.0042,2.2);x.fillStyle='#fbe3ec';x.fill();x.clip();
+ for(let row=0;row<14;row++)for(let col=-12;col<60;col++){const px=col*46+(row%2)*23+(r()-.5)*14,py=815+row*38+(r()-.5)*12;if(!vis(px,py,40))continue;x.beginPath();for(let k=0;k<7;k++){const a=k/7*TAU,q=24+r()*5;x.lineTo(px+Math.cos(a)*q,py+Math.sin(a)*q*.85)}x.closePath();x.fillStyle=r()<.5?'#fffafc':'#fdf1f7';x.fill();x.strokeStyle='#e28ab2';x.lineWidth=1.6;x.stroke();
+  if(r()<.55){const a=r()*TAU;nucleus(px+Math.cos(a)*21,py+Math.sin(a)*18,5.5,2,a+Math.PI/2,r)}}x.restore()}
+function cat(px,py,s,flip){x.save();x.translate(px,py);x.scale(s*flip,s);x.fillStyle='#2a1050';
+ x.beginPath();x.moveTo(-22,0);x.bezierCurveTo(-30,-28,-8,-40,-4,-56);x.bezierCurveTo(-10,-64,-8,-72,-6,-76);x.lineTo(-6,-92);x.lineTo(3,-82);x.lineTo(11,-82);x.lineTo(19,-93);x.lineTo(20,-74);x.bezierCurveTo(24,-64,18,-56,14,-52);x.bezierCurveTo(24,-34,22,-10,18,0);x.closePath();x.fill();
+ x.strokeStyle='#2a1050';x.lineWidth=7;x.lineCap='round';x.beginPath();x.moveTo(-18,-4);x.bezierCurveTo(-48,2,-52,-18,-40,-30);x.stroke();x.restore()}
+
+const items=[
+ [MX,MY,120,'La luna','Cumulo ooforo: ovocita, zona pellucida, corona radiata. Unico caso in cui l’alone non è un artefatto.'],
+ [330,210,40,'Le stelle','Figure mitotiche: piastra metafasica, anafase, visione polare. Nessuna atipica: per stanotte il Ki-67 resta nel cassetto.'],
+ [TX,520,170,'L’abete','Architettura papillare: assi fibrovascolari, rivestimento regolare, emazie al posto delle palline. Nuclei né chiari né embricati: non ci provare.'],
+ [TX,400,48,'Il puntale','Astrocita. Dopo una lunga carriera di sostegno, finalmente un ruolo da protagonista.'],
+ [800,930,150,'La neve a terra','Tessuto adiposo maturo: vacuoli ottimamente vuoti, nuclei spinti in periferia. Ha nevicato xilene.'],
+ [GX+30,765,90,'I due spettatori','Silhouette feline in blu di ematossilina. Immunofenotipo ignoto; comportamento sicuramente indolente.'],
+ [0,0,0,'La neve che cade','Corpi psammomatosi, lamellati e concentrici. Gli unici fiocchi che fanno stridere il microtomo.']];
+const snowR=rng(77),flakes=Array.from({length:46},()=>({x:snowR()*1800-100,y:snowR()*1100,r:4+snowR()*7,v:8+snowR()*16,p:snowR()*7}));
+
+function render(){x=b;x.setTransform(D,0,0,D,0,0);const s=base*m;x.translate(W/2,H/2);x.scale(s,s);x.translate(-cam.x,-cam.y);V=[cam.x-W/2/s,cam.y-H/2/s,cam.x+W/2/s,cam.y+H/2/s];
+ sky();mitoses();moon();
+ collagen(690,55,.0047,.5,'#8e4585',['#a9559399','#c0689e88','#7a367a99'],13,240);
+ [[170,735,.55,6],[800,720,.45,7],[1340,745,.75,8],[1500,755,.5,9]].forEach(t=>tree(...t));
+ collagen(790,42,.0036,3.9,'#d8689b',['#ef8cb1','#c9558f','#f4a3c0'],19,300);
+ tree(TX,800,1.28,4);astro(TX,412);if(!P)tree(270,835,.7,10);
+ adipose();cat(GX,hill(GX,860,28,.0042,2.2)+6,1,1);cat(GX+65,hill(GX+65,860,28,.0042,2.2)+5,.82,-1)}
+const found=new Set();let last=performance.now(),cur;
+function frame(t){const dt=Math.min((t-last)/1000,.05);last=t;
+ const k=1-Math.exp(-dt*5),dx=tgt.x-cam.x,dy=tgt.y-cam.y,dm=tgt.m-m;
+ if(Math.abs(dx)+Math.abs(dy)>.4||Math.abs(dm)>.004){cam.x+=dx*k;cam.y+=dy*k;m+=dm*k;dirty=true}
+ if(dirty){render();dirty=false}
+ x=g;g.setTransform(1,0,0,1,0,0);g.drawImage(bg,0,0);const s=base*m;g.setTransform(D*s,0,0,D*s,D*(W/2-cam.x*s),D*(H/2-cam.y*s));
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ for(const f of flakes){if(!still){f.y+=f.v*dt;if(f.y>1060)f.y=-20}f.sx=f.x+Math.sin(t/1400+f.p)*18;
+  ell(f.sx,f.y,f.r,f.r*.93,f.p,'#e9d5f6dd','#6b3491',f.r*.14);for(let i=1;i<4;i++)ell(f.sx+f.r*.05*i,f.y,f.r*(1-i*.24),f.r*(.93-i*.23),f.p,null,'#7b3f9e',f.r*.09);ell(f.sx+f.r*.15,f.y,f.r*.14,f.r*.14,0,'#3b1563')}
+ requestAnimationFrame(frame)}
+function show(i){const it=items[i];found.add(i);let h=`<b>${it[3]} · ${found.size}/7</b>${it[4]}`;
+ if(found.size==7)h+='<hr style="border:0;border-top:1px solid #d98ab8"><b>Diagnosi</b>Quadro morfologico compatibile con Natale. Margini indenni. Non sono necessarie indagini ancillari. <i>Auguri.</i>';
+ document.getElementById('card').innerHTML=h}
+function setM(v){tgt.m=v;if(v==1){tgt.x=HX;tgt.y=HY}else if(cur){tgt.x=cur[0];tgt.y=cur[1]}document.querySelectorAll('button').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.m==v))}
+document.querySelectorAll('button').forEach(e=>e.onclick=()=>setM(+e.dataset.m));
+let down;cv.onpointerdown=e=>{down={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moved:false};cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.hypot(dx,dy)>8)down.moved=true;if(down.moved){tgt.x=cam.x=Math.max(0,Math.min(1600,down.cx-dx/base/m));tgt.y=cam.y=Math.max(0,Math.min(1000,down.cy-dy/base/m));dirty=true}};
+cv.onpointerup=e=>{if(down&&!down.moved){const s=base*m,px=cam.x+(e.clientX-W/2)/s,py=cam.y+(e.clientY-H/2)/s;let i=-1;
+ if(flakes.some(f=>Math.hypot(px-f.sx,py-f.y)<f.r+8/s))i=6;
+ else{const near=(a,c,r)=>Math.hypot(px-a,py-c)<r;
+  if(near(TX,412,45))i=3;else if(near(MX,MY,125))i=0;else if(mit.some(q=>near(q[0],q[1],32)))i=1;else if(near(GX+30,hill(GX+30,860,28,.0042,2.2)-35,75))i=5;else if(near(TX,640,160)||near(1340,650,100))i=2;else if(py>hill(px,860,28,.0042,2.2))i=4}
+ if(i>=0){cur=[px,py];show(i);if(m>1.5){tgt.x=px;tgt.y=py}}}down=null};
+addEventListener('wheel',e=>{tgt.m=Math.max(1,Math.min(10,tgt.m*Math.exp(-e.deltaY*.0015)))},{passive:true});
+addEventListener('resize',size);size();requestAnimationFrame(frame);
+</script></body></html>
