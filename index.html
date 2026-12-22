@@ -14,7 +14,9 @@ footer{position:fixed;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wr
 nav{pointer-events:auto;display:flex;gap:6px}
 button{font:14px Georgia,serif;background:#23164acc;color:#f8e9f1;border:1px solid #d98ab8;border-radius:99px;padding:8px 14px;cursor:pointer}
 button[aria-pressed=true]{background:#e58bb5;color:#2a1248}
-</style><style>@media (max-width:500px){#card{font-size:13px;padding:8px 11px}button{padding:7px 13px}}</style></head><body>
+</style><style>@media (max-width:500px){#card{font-size:13px;padding:8px 11px}button{padding:7px 13px}}</style><style>h1{font-size:clamp(26px,3.6vw,40px)}header{right:18px}header p{font-size:18px;opacity:.95}
+#card{font-size:19px;max-width:620px;max-height:46vh;overflow:auto}#card b{font-size:14px}button{font-size:18px;padding:10px 17px}
+@media (max-width:500px){h1{font-size:25px}header p{font-size:16px}#card{font-size:17px;padding:10px 12px}button{font-size:17px;padding:9px 18px}}</style></head><body>
 <canvas id="c" aria-label="Paesaggio notturno invernale fatto di tessuti istologici"></canvas>
 <header><h1>Notte in ematossilina-eosina</h1><p>Prima a piccolo ingrandimento. Poi tocca quello che ti incuriosisce.</p></header>
 <footer><div id="card" aria-live="polite"><b>Materiale pervenuto</b>Un paesaggio, non fissato, senza notizie cliniche. Sette reperti da riconoscere.</div>
@@ -23,7 +25,7 @@ button[aria-pressed=true]{background:#e58bb5;color:#2a1248}
 const cv=document.getElementById('c'),g=cv.getContext('2d'),bg=document.createElement('canvas'),b=bg.getContext('2d');
 const TAU=Math.PI*2;
 // telefono in verticale: composizione dedicata
-const P=innerWidth/innerHeight<.8,HX=800,HY=P?580:520,TX=P?680:470,GX=P?915:985;
+const P=innerWidth/innerHeight<.8,HX=800,HY=P?690:520,TX=P?680:470,GX=P?915:985;
 function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
 let W,H,D,base,m=1,cam={x:HX,y:HY},tgt={x:HX,y:HY,m:1},dirty=true,x;
 function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=bg.width=W*D;cv.height=bg.height=H*D;base=Math.max(W/1600,H/1000);if(P)base=H/1170;dirty=true}
@@ -38,7 +40,7 @@ function mitoses(){const r=rng(5);for(const[px,py,t]of mit){if(!vis(px,py,30))co
   const plate=(dx)=>{for(let i=0;i<14;i++)ell(px+dx+(r()-.5)*2.5,py-7+i,2.2,1.3,r()*3,'#1b0840')};
   if(m>1.8){x.strokeStyle='#fff6';x.lineWidth=.3;for(let i=-3;i<=3;i++){x.beginPath();x.moveTo(px-11,py);x.quadraticCurveTo(px,py+i*5,px+11,py);x.stroke()}}
   if(t==0)plate(0);else if(t==1){plate(-6);plate(6)}else for(let i=0;i<22;i++){const a=i/22*TAU;ell(px+Math.cos(a)*7,py+Math.sin(a)*7,3,1.2,a,'#1b0840')}}}
-const MX=P?850:1180,MY=P?330:215;
+const MX=P?850:1180,MY=P?370:215;
 function moon(){const r=rng(21);const h=x.createRadialGradient(MX,MY,70,MX,MY,200);h.addColorStop(0,'#ffd9ea66');h.addColorStop(1,'#ffd9ea00');ell(MX,MY,200,200,0,h);
  for(let k=0;k<3;k++){const R=92+k*13,n=44+k*5;for(let i=0;i<n;i++){const a=i/n*TAU+r()*.1,q=R+r()*6,px=MX+Math.cos(a)*q,py=MY+Math.sin(a)*q;ell(px,py,11-k,5.5,a,k?'#d98ab8aa':'#e9a3c6');nucleus(px+Math.cos(a)*2,py+Math.sin(a)*2,4.5,2.6,a,r)}}
  ell(MX,MY,84,84,0,'#f08fb4');ell(MX,MY,71,71,0,'#fbe8d8');for(let i=0;i<700;i++){const a=r()*TAU,q=Math.sqrt(r())*68;ell(MX+Math.cos(a)*q,MY+Math.sin(a)*q,r()*1.6+.3,r()*1.2+.3,a,'rgba(215,120,140,.28)')}
